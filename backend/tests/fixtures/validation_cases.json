@@ -1,0 +1,50 @@
+[
+  {
+    "name": "touching_floors",
+    "dataset": "touching_floors.json",
+    "valid": false,
+    "reason": "Sibling floors touch at z=3."
+  },
+  {
+    "name": "positive_slab_gap",
+    "dataset": "positive_slab_gap.json",
+    "valid": true,
+    "reason": "Same XY footprint, positive vertical separation; parent contact allowed."
+  },
+  {
+    "name": "touching_buildings",
+    "dataset": "touching_buildings.json",
+    "valid": false,
+    "reason": "Buildings share a vertical face."
+  },
+  {
+    "name": "separated_buildings",
+    "dataset": "separated_buildings.json",
+    "valid": true,
+    "reason": "Positive XY clearance."
+  },
+  {
+    "name": "disjoint_xy_equal_height_endpoint",
+    "dataset": "disjoint_xy_equal_height_endpoint.json",
+    "valid": true,
+    "reason": "Equal z endpoints without XY intersection are not 3D contact."
+  },
+  {
+    "name": "open_ring",
+    "dataset": "open_ring.json",
+    "valid": false,
+    "reason": "Must reject open rings before polygon construction."
+  },
+  {
+    "name": "floor_outside_parent",
+    "dataset": "floor_outside_parent.json",
+    "valid": false,
+    "reason": "Floor not covered by parent footprint."
+  },
+  {
+    "name": "overlapping_floors",
+    "dataset": "overlapping_floors.json",
+    "valid": false,
+    "reason": "Sibling floor interiors intersect."
+  }
+]

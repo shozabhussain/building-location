@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools==84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "building-location"
+version = "0.1.0"
+description = "Building and floor location API"
+requires-python = ">=3.12"
+dependencies = ["pydantic==2.13.5", "shapely==2.1.2", "fastapi==0.141.1", "uvicorn==0.54.0"]
+
+[project.optional-dependencies]
+test = ["httpx2==2.13.1"]
+
+[project.scripts]
+validate-buildings = "building_location.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

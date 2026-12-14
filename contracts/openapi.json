@@ -1,0 +1,310 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Building Location API",
+    "description": "Locate one metric Cartesian point using three required finite numeric query parameters: x, y, and z.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/locations/query": {
+      "get": {
+        "summary": "Query Location",
+        "description": "Only x, y, and z query parameters are accepted; unknown parameters return 422.",
+        "operationId": "queryLocation",
+        "parameters": [
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "Y"
+            }
+          },
+          {
+            "name": "z",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "title": "Z"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FloorFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BuildingFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NoBuilding"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "outcome",
+                    "mapping": {
+                      "FLOOR_FOUND": "#/components/schemas/FloorFound",
+                      "BUILDING_FOUND": "#/components/schemas/BuildingFound",
+                      "NO_BUILDING": "#/components/schemas/NoBuilding"
+                    }
+                  },
+                  "title": "Response Querylocation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure; generic detail message."
+          },
+          "503": {
+            "description": "No validated dataset is ready."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Live",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No validated dataset is ready."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BuildingFound": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "BUILDING_FOUND",
+            "title": "Outcome"
+          },
+          "building": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Building"
+          },
+          "floor": {
+            "type": "null",
+            "title": "Floor"
+          },
+          "reason": {
+            "type": "string",
+            "const": "NO_FLOOR_AT_LOCATION",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "building",
+          "floor",
+          "reason"
+        ],
+        "title": "BuildingFound"
+      },
+      "FloorFound": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "FLOOR_FOUND",
+            "title": "Outcome"
+          },
+          "building": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Building"
+          },
+          "floor": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Floor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "building",
+          "floor"
+        ],
+        "title": "FloorFound"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "ready"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse"
+      },
+      "NoBuilding": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "NO_BUILDING",
+            "title": "Outcome"
+          },
+          "building": {
+            "type": "null",
+            "title": "Building"
+          },
+          "floor": {
+            "type": "null",
+            "title": "Floor"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "OUTSIDE_BUILDINGS",
+              "EMPTY_DATASET"
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "building",
+          "floor",
+          "reason"
+        ],
+        "title": "NoBuilding"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

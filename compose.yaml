@@ -1,0 +1,25 @@
+services:
+  app:
+    image: building-location:${APP_TAG:-local}
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8000"
+    environment:
+      DATASET_PATH: /data/buildings.json
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DATASET_MAX_BYTES: ${DATASET_MAX_BYTES:-10485760}
+      DATASET_MAX_BUILDINGS: ${DATASET_MAX_BUILDINGS:-1000}
+      DATASET_MAX_FLOORS_PER_BUILDING: ${DATASET_MAX_FLOORS_PER_BUILDING:-200}
+      DATASET_MAX_VERTICES: ${DATASET_MAX_VERTICES:-100000}
+    volumes:
+      - type: bind
+        source: ${DATASET_FILE:-./backend/tests/fixtures/example_data.json}
+        target: /data/buildings.json
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s

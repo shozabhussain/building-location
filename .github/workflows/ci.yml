@@ -1,0 +1,50 @@
+name: Verify application
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Test the locked backend in its runtime image
+        run: docker build --target test -t building-location-test .
+      - name: Build and start packaged application
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Verify application routes and invalid startup
+        run: |
+          python3 deploy/smoke.py http://127.0.0.1:8080
+          if docker compose run --rm -e DATASET_PATH=/missing.json app; then
+            echo 'Missing dataset incorrectly accepted'
+            exit 1
+          fi
+          if docker compose run --rm -v "$PWD/backend/tests/fixtures/touching_floors.json:/data/buildings.json:ro" app; then
+            echo 'Invalid dataset incorrectly accepted'
+            exit 1
+          fi
+      - name: Install browser test tools
+        working-directory: frontend
+        run: |
+          npm ci
+          PLAYWRIGHT_BROWSERS_PATH=.browsers npx playwright install chromium --no-shell --with-deps
+      - name: Test packaged application in browser
+        working-directory: frontend
+        run: BASE_URL=http://127.0.0.1:8080 npx playwright test
+      - name: Verify healthcheck with a custom allowed host
+        run: |
+          ALLOWED_HOSTS=buildings.example.com docker compose up -d --no-build --force-recreate --wait --wait-timeout 120
+          python3 deploy/smoke.py http://127.0.0.1:8080 buildings.example.com
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: frontend/test-results/
+      - name: Stop test services
+        if: always()
+        run: docker compose down

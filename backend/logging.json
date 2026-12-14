@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {"message": {"format": "%(levelname)s %(name)s %(message)s"}},
+  "handlers": {
+    "console": {"class": "logging.StreamHandler", "formatter": "message", "stream": "ext://sys.stdout"}
+  },
+  "loggers": {
+    "building_location": {"level": "INFO", "handlers": ["console"], "propagate": false},
+    "uvicorn": {"level": "INFO", "handlers": ["console"], "propagate": false},
+    "uvicorn.error": {"level": "INFO", "handlers": ["console"], "propagate": false},
+    "uvicorn.access": {"level": "WARNING", "handlers": [], "propagate": false}
+  },
+  "root": {"level": "WARNING", "handlers": ["console"]}
+}

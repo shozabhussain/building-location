@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find the building and floor containing a point in metric coordinates." />
+    <meta name="referrer" content="no-referrer" />
+    <title>Point Locator</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <a class="brand" href="/" aria-label="Point Locator home"><span class="brand-mark" aria-hidden="true">⌖</span> Point Locator</a>
+        <span class="header-note">BUILDINGS &amp; FLOORS</span>
+      </header>
+      <main>
+        <div class="intro">
+          <p class="eyebrow">A POINT. A PLACE.</p>
+          <h1>Find your location.</h1>
+          <p>Enter a 3D point to find the building and floor it belongs to.</p>
+        </div>
+        <div class="workspace">
+          <section class="panel input-panel" aria-labelledby="input-title">
+            <div class="panel-heading"><span class="step">01</span><h2 id="input-title">Your coordinates</h2><span class="unit-tag">METERS</span></div>
+            <p id="coordinate-help" class="helper">Use the same coordinate system as the building data. Z is height.</p>
+            <form id="location-form" novalidate aria-describedby="coordinate-help">
+              <div class="coordinates">
+                <div class="field">
+                  <label for="x">X <span>coordinate</span></label>
+                  <div class="input-wrap"><input id="x" name="x" type="number" step="any" required placeholder="0.00" aria-describedby="x-error" /><span aria-hidden="true">m</span></div>
+                  <p class="field-error" id="x-error"></p>
+                </div>
+                <div class="field">
+                  <label for="y">Y <span>coordinate</span></label>
+                  <div class="input-wrap"><input id="y" name="y" type="number" step="any" required placeholder="0.00" aria-describedby="y-error" /><span aria-hidden="true">m</span></div>
+                  <p class="field-error" id="y-error"></p>
+                </div>
+                <div class="field">
+                  <label for="z">Z <span>height</span></label>
+                  <div class="input-wrap"><input id="z" name="z" type="number" step="any" required placeholder="0.00" aria-describedby="z-error" /><span aria-hidden="true">m</span></div>
+                  <p class="field-error" id="z-error"></p>
+                </div>
+              </div>
+              <p class="input-hint">Negative values and decimals are supported.</p>
+              <button id="submit" class="primary" type="submit">Find location <span aria-hidden="true">↗</span></button>
+              <button id="example" class="example" type="button">Use example point <span>(11, 11, 11)</span></button>
+            </form>
+          </section>
+          <section class="panel result-panel" aria-labelledby="result-title" id="result-panel">
+            <div class="panel-heading"><span class="step">02</span><h2 id="result-title">Location result</h2></div>
+            <div id="result" class="result-content" role="status" aria-live="polite" aria-atomic="true">
+              <div class="target" aria-hidden="true"><span></span></div>
+              <h3>Start with a point</h3>
+              <p>Your building and floor will appear here.</p>
+            </div>
+            <p id="queried-point" class="queried-point" hidden></p>
+          </section>
+        </div>
+        <p id="form-announcement" class="sr-only" role="alert"></p>
+        <div id="request-error" class="request-error" hidden>
+          <p id="error-message" role="alert"></p>
+          <button id="retry" type="button" class="retry">Try again</button>
+        </div>
+        <p class="footnote">Locations are determined from the loaded building data.</p>
+      </main>
+      <footer><span>Point Locator</span><span>Metric coordinates · X / Y / Z</span></footer>
+    </div>
+    <noscript><p class="noscript">JavaScript is required to look up a location.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
